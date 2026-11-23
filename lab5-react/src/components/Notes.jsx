@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import NoteCard from './NoteCard.jsx'
 
@@ -16,50 +17,58 @@ const startingNotes = [
 
 function Notes() {
   const [notes, setNotes] = useState(() => {
-  const saved = localStorage.getItem('notes')
-  return saved ? JSON.parse(saved) : startingNotes
-})
+    const saved = localStorage.getItem('notes')
+    return saved ? JSON.parse(saved) : startingNotes
+  })
 
-  const [form, setForm] = useState({ title: '', body: '' })
+  // Load the saved draft when the component starts
+  const [form, setForm] = useState(() => {
+    const savedDraft = localStorage.getItem('draft')
+    return savedDraft
+      ? JSON.parse(savedDraft)
+      : { title: '', body: '' }
+  })
+
   const [search, setSearch] = useState('')
 
   const titleRef = useRef(null)
 
   useEffect(() => {
-  localStorage.setItem('notes', JSON.stringify(notes))
-}, [notes])
+    localStorage.setItem('notes', JSON.stringify(notes))
+  }, [notes])
 
-useEffect(() => {
-  const id = setTimeout(() => {
-    localStorage.setItem('draft', JSON.stringify(form))
-    console.log('draft saved:', form.title)
-  }, 1000)
+  // Save the draft after one second
+  useEffect(() => {
+    const id = setTimeout(() => {
+      localStorage.setItem('draft', JSON.stringify(form))
+      console.log('draft saved:', form.title)
+    }, 1000)
 
-  return () => clearTimeout(id)
-}, [form])
+    return () => clearTimeout(id)
+  }, [form])
 
   function handleChange(event) {
-  const { name, value } = event.target
-  setForm({ ...form, [name]: value })
+    const { name, value } = event.target
+    setForm({ ...form, [name]: value })
   }
 
   function handleSubmit(event) {
-  event.preventDefault()
+    event.preventDefault()
 
-  const title = form.title.trim()
-  const body = form.body.trim()
+    const title = form.title.trim()
+    const body = form.body.trim()
 
-  if (title === '' || body === '') return
+    if (title === '' || body === '') return
 
-  setNotes([...notes, { id: Date.now(), title, body }])
-  setForm({ title: '', body: '' })
-  titleRef.current.focus()
+    setNotes([...notes, { id: Date.now(), title, body }])
+    setForm({ title: '', body: '' })
+    titleRef.current.focus()
   }
 
   const handleDelete = useCallback((id) => {
-  setNotes(notes.filter((note) => note.id !== id))
-   }, [notes])
-  
+    setNotes(notes.filter((note) => note.id !== id))
+  }, [notes])
+
   const visibleNotes = useMemo(() => {
     console.log('filtering')
     return notes.filter((note) =>
@@ -69,13 +78,15 @@ useEffect(() => {
 
   return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
-        <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
+      <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
         <h1 className="text-[72px] leading-none font-extralight text-[#b83f45]">
           notes
         </h1>
-        
+
         <div>
-          <p className="mb-2 text-[13px] font-normal tracking-wide text-[#949494]">SEARCH</p>
+          <p className="mb-2 text-[13px] font-normal tracking-wide text-[#949494]">
+            SEARCH
+          </p>
           <input
             placeholder="Search by title"
             value={search}
@@ -85,24 +96,29 @@ useEffect(() => {
         </div>
 
         <form onSubmit={handleSubmit} className="grid gap-3">
-          <p className="text-[13px] font-normal tracking-wide text-[#949494]">NEW NOTE</p>
+          <p className="text-[13px] font-normal tracking-wide text-[#949494]">
+            NEW NOTE
+          </p>
+
           <input
-          ref={titleRef}
+            ref={titleRef}
             name="title"
             placeholder="Title"
             value={form.title}
             onChange={handleChange}
             className="h-[52px] w-full border border-[#e6e6e6] px-4 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
           />
+
           <textarea
             name="body"
             placeholder="Write your note"
             value={form.body}
             onChange={handleChange}
-            className="h-[120px] w-full resize-none py-3 border border-[#e6e6e6] px-4 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
+            className="h-[120px] resize-none border border-[#e6e6e6] px-4 py-3 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
           />
+
           <button
-                type="submit"
+            type="submit"
             className="h-[50px] cursor-pointer bg-[#b83f45] text-[17px] font-normal text-white hover:bg-[#a33439]"
           >
             Add note
@@ -110,64 +126,31 @@ useEffect(() => {
         </form>
       </aside>
 
-         <section className="px-12 py-11">
-            <h2 className="mb-6 text-3xl">All notes</h2>
+      <section className="px-12 py-11">
+        <h2 className="mb-6 text-3xl">All notes</h2>
 
-             <ul className="grid grid-cols-3 items-start gap-5">
-          {/* <li className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
-            <NoteCard
-              title="Review map and filter"
-              body="Redo the TodoMVC steps without looking at the guide."
-            />
-            <button
-              type="button"
-              className="absolute top-4 right-5 cursor-pointer text-[26px] leading-none text-[#949494] hover:text-[#c18585]"
+        <ul className="grid grid-cols-3 items-start gap-5">
+          {visibleNotes.map((note) => (
+            <li
+              key={note.id}
+              className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]"
             >
-              ×
-            </button>
-          </li>
-          <li className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
-            <NoteCard
-              title="Prepare for the quiz"
-              body="Practice writing one handler for many inputs."
-            />
-            <button
-              type="button"
-              className="absolute top-4 right-5 cursor-pointer text-[26px] leading-none text-[#949494] hover:text-[#c18585]"
-            >
-              ×
-            </button>
-          </li> */}
-          
-         {visibleNotes.map((note) => (
-        <li
-          key={note.id}
-          className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]"
-          >
-            <NoteCard title={note.title} body={note.body} />
-            {/* <button
-               type="button"
-               onClick={() => handleDelete(note.id)}
-               className="absolute top-4 right-5 cursor-pointer text-[26px] leading-none text-[#949494] hover:text-[#c18585]"
-             >
-              ×
-            </button> */}
-            <NoteCard
+              <NoteCard
                 id={note.id}
                 title={note.title}
                 body={note.body}
                 onDelete={handleDelete}
               />
             </li>
-            ))}
-
+          ))}
         </ul>
+
         {visibleNotes.length === 0 && (
           <p className="text-lg text-[#949494]">No notes found</p>
         )}
-         </section>
+      </section>
     </div>
   )
 }
- 
+
 export default Notes
