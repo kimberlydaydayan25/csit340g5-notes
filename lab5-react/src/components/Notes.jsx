@@ -1,4 +1,5 @@
-import { useState } from 'react'
+// import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import NoteCard from './NoteCard.jsx'
 
 function Notes() {
@@ -9,6 +10,10 @@ function Notes() {
 
   const [form, setForm] = useState({ title: '', body: '' })
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+  localStorage.setItem('notes', JSON.stringify(notes))
+}, [notes])
 
   function handleChange(event) {
   const { name, value } = event.target
