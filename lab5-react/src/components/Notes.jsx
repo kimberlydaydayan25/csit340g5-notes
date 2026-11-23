@@ -53,6 +53,7 @@ useEffect(() => {
 
   setNotes([...notes, { id: Date.now(), title, body }])
   setForm({ title: '', body: '' })
+  titleRef.current.focus()
   }
 
   function handleDelete(id) {
