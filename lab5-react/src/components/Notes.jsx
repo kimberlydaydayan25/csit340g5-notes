@@ -8,7 +8,7 @@ function Notes() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Load the saved draft when the component starts
+
   const [form, setForm] = useState(() => {
     const savedDraft = localStorage.getItem('draft')
     return savedDraft
@@ -19,7 +19,7 @@ function Notes() {
   const [search, setSearch] = useState('')
   const titleRef = useRef(null)
 
-  // Step 14: Fetch notes with loading and error handling
+ 
   useEffect(() => {
     let ignore = false
 
@@ -43,7 +43,7 @@ function Notes() {
     }
   }, [])
 
-  // Save the draft after one second
+ 
   useEffect(() => {
     const id = setTimeout(() => {
       localStorage.setItem('draft', JSON.stringify(form))
@@ -172,7 +172,6 @@ function Notes() {
           ))}
         </ul>
 
-        {/* Step 14: Loading and Error Messages */}
         {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
         {error && <p className="text-lg text-[#b83f45]">{error}</p>}
         {!loading && !error && visibleNotes.length === 0 && (
