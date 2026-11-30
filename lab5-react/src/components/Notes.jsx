@@ -5,6 +5,8 @@ const API_URL = import.meta.env.VITE_API_URL
 
 function Notes() {
   const [notes, setNotes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   // Load the saved draft when the component starts
   const [form, setForm] = useState(() => {
@@ -15,17 +17,30 @@ function Notes() {
   })
 
   const [search, setSearch] = useState('')
-
   const titleRef = useRef(null)
 
+  // Step 14: Fetch notes with loading and error handling
   useEffect(() => {
+    let ignore = false
+
     async function loadNotes() {
-      const res = await fetch(API_URL + '/notes')
-      const data = await res.json()
-      setNotes(data)
+      try {
+        const res = await fetch(API_URL + '/notes')
+        if (!res.ok) {
+          throw new Error('The server answered ' + res.status)
+        }
+        const data = await res.json()
+        if (!ignore) setNotes(data)
+      } catch (err) {
+        if (!ignore) setError(err.message)
+      }
+      if (!ignore) setLoading(false)
     }
- 
+
     loadNotes()
+    return () => {
+      ignore = true
+    }
   }, [])
 
   // Save the draft after one second
@@ -136,7 +151,10 @@ function Notes() {
           ))}
         </ul>
 
-        {visibleNotes.length === 0 && (
+        {/* Step 14: Loading and Error Messages */}
+        {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
+        {error && <p className="text-lg text-[#b83f45]">{error}</p>}
+        {!loading && !error && visibleNotes.length === 0 && (
           <p className="text-lg text-[#949494]">No notes found</p>
         )}
       </section>
@@ -145,7 +163,6 @@ function Notes() {
 }
 
 export default Notes
-
 
 
 
